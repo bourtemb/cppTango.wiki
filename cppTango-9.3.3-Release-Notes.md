@@ -4,20 +4,23 @@
 March 2019
 
 ## What's new (since version 9.2.5)?
-* cppTango source code repository has been moved from subversion on [Sourceforge.net](https://sourceforge.net/projects/tango-cs/) to git on [GitHub.com](https://github.com/tango-controls/cppTango). The tango-cs subversion repository on SourceForge has been frozen. The [SourceForge tickets](https://sourceforge.net/p/tango-cs/_list/tickets) have been converted to [GitHub issues](https://github.com/tango-controls/cppTango/issues).
-* cppTango now uses CMake as build system. please refer to [INSTALL.md](https://github.com/tango-controls/cppTango/blob/tango-9-lts/INSTALL.md) file to get more details if you want to build and install from the source code.
-* Integration tests are now public and built automatically using Travis CI for Linux.
-* cppTango is now using appveyor to automatically build the Tango C++ library on Windows, as well as Windows installers for the Tango C++ library for different Windows compilers (from MSVC9 to MSVC15, 32 bits and 64 bits).
-* A map was added in MultiAttribute object to improve performances when searching for an attribute by name.
-* An error message is now printed with the exception description if the event callback provided by the user (push_event() method) is throwing an exception.
-* Support for NaN and Inf was added in device properties.
-* DevVarBooleanArray DeviceData insertion and extraction operators have been added
-* It is now possible to create dynamic forwarded attributes. This works only when the device server exports only one device per class. Please refer to [#342][pr-342] for more details.
-* Development Debian packages for the Tango C++ library are now deployed automatically on [Bintray](https://bintray.com/tango-controls/debian/cppTango) when a git tag is created.
-* Coveralls, Codacy and Sonar tools have been integrated. So it is now possible to monitor the tests coverage and to benefit from static analysis and automatic code reviews from these tools to detect potential issues.
+* cppTango source code repository has been moved from subversion on [Sourceforge.net](https://sourceforge.net/projects/tango-cs/) to git on [GitHub.com](https://github.com/tango-controls/cppTango). The tango-cs subversion repository on SourceForge has been frozen at a temperature near 0 K. The [SourceForge tickets](https://sourceforge.net/p/tango-cs/_list/tickets) have been converted to [GitHub issues](https://github.com/tango-controls/cppTango/issues) so we keep track of all the old problems which have been solved... as well as all the old problems which are still there and that we should fix at some point.
+* cppTango now uses [CMake](https://cmake.org) as build system because we think it's cool and much easier to use than the autotools... And we can even use it on Windows! Please refer to [INSTALL.md](https://github.com/tango-controls/cppTango/blob/tango-9-lts/INSTALL.md) file to get more details if you want to build and install from the source code.
+* Integration tests are now public and built automatically using [Travis CI](https://travis-ci.org) for Linux.
+* cppTango is now using [appveyor](https://www.appveyor.com) to automatically build the Tango C++ library on Windows, as well as Windows installers for the Tango C++ library for different Windows compilers (from MSVC9 to MSVC15, 32 bits and 64 bits). Anyone who already tried to compile the Tango C++ library on Windows can understand how this is great news!
+* A map was added in MultiAttribute object to improve performances when searching for an attribute by name. We should have thought about it before, it is much faster to find something with a good map!
+* An error message is now printed with the exception description if the event callback provided by the user (push_event() method) is throwing an exception. Yes, the user code can sometimes throw an exception!
+* Support for NaN and Inf was added in float and double properties.
+So now you can use the keywords _NaN_, _-NaN_, _inf_, _-inf_ and _+inf_ when writing double and float scalar and array properties from jive.
+It is not case sensitive, so _nan_, _-NAN_ , _nAn_, _iNF_, _-Inf_ and _+INF_ are supported for instance.
+A negative NaN is extracted as NaN.
+* DevVarBooleanArray DeviceData insertion and extraction operators have been added.
+* It is now possible to create dynamic forwarded attributes. This works well when the device server exports only one device per class. Please refer to [#342][pr-342] for more details about the limitations.
+* Development Debian packages for the Tango C++ library are now deployed automatically on [Bintray](https://bintray.com/tango-controls/debian/cppTango) when a git tag is created so you can play with it easily after the creation of a new git tag. But be careful here. This Debian package provides only libtango library and is currently not compatible with the official libtango package provided by Debian.
+* [Coveralls](https://coveralls.io), [Codacy](https://www.codacy.com) and [Sonar](https://sonarcloud.io) tools have been integrated. So it is now possible to monitor the tests coverage and to benefit from static analysis and automatic code reviews from these tools to detect potential issues. You can click on the GitHub badges in [cppTango README.md](https://github.com/tango-controls/cppTango/blob/tango-9-lts/README.md) file to get more details. Of course, we will use these results as a good basis to improve the tests coverage and fix the issues reported by these tools, in the next releases.
 * cppTango can now be compiled with [Clang](https://clang.llvm.org) and recent g++ versions
-* A search bar has been added to Doxygen generated documentation, which is generated from 
-
+* A search bar has been added to Doxygen generated documentation, which is now generated and saved in [cppTango-docs](https://github.com/tango-controls/cppTango-docs) repository. The Doxygen documentation is now available directly at this URL: https://tango-controls.github.io/cppTango-docs or indirectly on the [official Tango documentation](https://tango-controls.readthedocs.io/en/latest/development/cpp-api/index.html).
+* The device server reliability has been improved when removing dynamic attributes from _delete_device()_ method.
 
 ## Changes which might have an impact on users
 * log4tango is no longer a separate library. It is now part of libtango library. This means that it is no longer required to link Tango C++ programs with liblog4tango. This also means that programs compiled with a previous Tango 9 release of the Tango C++ library will still require log4tango library at execution time until they are recompiled with the newer cppTango version and until their Makefile is updated to no longer link with log4tango library.
@@ -42,13 +45,13 @@ March 2019
 * 
 
 ## Feedback
-* You can report issues on https://github.com/tango-controls/cppTango/issues or https://github.com/tango-controls/TangoTickets/issues for problems which may affect several repositories or when you don't know where to create the issue (well, now, you know!).
+You can report issues on https://github.com/tango-controls/cppTango/issues or https://github.com/tango-controls/TangoTickets/issues for problems which may affect several repositories or when you don't know where to create the issue (well, now, you know!).
 
 ## Contributions
-* Contributions are welcome. Please do not hesitate to [create new Pull requests](https://help.github.com/en/articles/creating-a-pull-request) in [cppTango GitHub repository](https://github.com/tango-controls/cppTango).
+Contributions are welcome. Please do not hesitate to [create new Pull requests](https://help.github.com/en/articles/creating-a-pull-request) in [cppTango GitHub repository](https://github.com/tango-controls/cppTango).
 
 ## Acknowledgement
-* 
+
 
 [pr-342]: https://github.com/tango-controls/cppTango/pull/342
 [i-359]: https://github.com/tango-controls/cppTango/issues/359
