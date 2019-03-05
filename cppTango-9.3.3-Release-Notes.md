@@ -3,16 +3,28 @@
 # Tango C++ library (cppTango) 9.3.3
 March 2019
 
+Table of Contents
+=================
+  * [What's new (since version 9.2.5)?](#whats-new-since-version-925)
+  * [Changes which might have an impact on users](#changes-which-might-have-an-impact-on-users)
+  * [Bug fixes](#bug-fixes)
+    * [Event related bug fixes](#event-related-bug-fixes)
+    * [Other bug fixes](#other-bug-fixes)
+  * [Changelog](#changelog)
+  * [Feedback](#feedback)
+  * [Contributions](#contributions)
+  * [Acknowledgement](#acknowledgement)
+
 ## What's new (since version 9.2.5)?
 * cppTango source code repository has been moved from subversion on [Sourceforge.net](https://sourceforge.net/projects/tango-cs/) to git on [GitHub.com](https://github.com/tango-controls/cppTango). The tango-cs subversion repository on SourceForge has been frozen at a temperature near 0 K. The [SourceForge tickets](https://sourceforge.net/p/tango-cs/_list/tickets) have been converted to [GitHub issues](https://github.com/tango-controls/cppTango/issues) so we keep track of all the old problems which have been solved... as well as all the old problems which are still there and that we should fix at some point.
 * cppTango now uses [CMake](https://cmake.org) (version 2.8.12 or more recent) as build system because we think it's cool and much easier to use than the autotools... And we can even use it on Windows! Please refer to [INSTALL.md](https://github.com/tango-controls/cppTango/blob/tango-9-lts/INSTALL.md) file to get more details if you want to build and install from the source code.
 * Integration tests are now public and built automatically using [Travis CI](https://travis-ci.org) for Linux.
 * cppTango is now using [appveyor](https://www.appveyor.com) to automatically build the Tango C++ library on Windows, as well as Windows installers for the Tango C++ library for different Windows compilers (from MSVC9 to MSVC15, 32 bits and 64 bits). Anyone who already tried to compile the Tango C++ library on Windows can understand how this is great news!
-* A map was added in MultiAttribute object to improve performances when searching for an attribute by name. We should have thought about it before, it is much faster to find something with a good map! This should greatly improve the performances in the case where a device has a large number of attributes.
+* A map was added in MultiAttribute object to improve performances when searching for an attribute by name. We should have thought about it before, it is much faster to find something with a good map! This should greatly improve the performances in the case where a device has a large number of attributes and should produce less heat on your CPU. A small contribution to reduce the impact on the climate.
 * An error message is now printed with the exception description if the event callback provided by the user (push_event() method) is throwing an exception. Yes, the user code can sometimes throw an exception!
 * Support for NaN and Inf was added in float and double properties.
 So now you can use the keywords _NaN_, _-NaN_, _inf_, _-inf_ and _+inf_ when writing double and float scalar and array properties from jive.
-It is not case sensitive, so _nan_, _-NAN_ , _nAn_, _iNF_, _-Inf_ and _+INF_ are supported for instance.
+It is not case sensitive, so _nan_, _-NAN_ , _nAn_, _iNF_, _-Inf_ and _+INF_ are also supported for instance.
 A negative NaN is extracted as NaN.
 * DevVarBooleanArray DeviceData insertion and extraction operators have been added.
 * It is now possible to create dynamic forwarded attributes. This works well when the device server exports only one device per class. Please refer to [#342][pr-342] for more details about the limitations.
@@ -27,6 +39,9 @@ A negative NaN is extracted as NaN.
 Tango::DeviceData din;
 din << "My Wonderful C string";
 ```
+* We improved the integration tests by splitting one of our big monolithic tests into several executables, by adding new tests and by making them more reliable. Still we are far from 100% coverage.
+* As python 2.x is reaching EOL soon (PEP 373) and some distributions already switched to use python 3.x as a default python interpreter, we follow PEP 394 and use `python2` command/link instead of `python` when invoking `cxxtestgen`.
+If `python2` is missing, CMake will fall-back to using `python` (if it's on `$PATH`).
 
 ## Changes which might have an impact on users
 * log4tango is no longer a separate library. It is now part of libtango library. This means that it is no longer required to link Tango C++ programs with liblog4tango. This also means that programs compiled with a previous Tango 9 release of the Tango C++ library will still require log4tango library at execution time until they are recompiled with the newer cppTango version and until their Makefile is updated to no longer link with log4tango library.
@@ -34,8 +49,8 @@ din << "My Wonderful C string";
 * tango.h file is now generated during the build process from the tango.idl file. This adds a dependency to [tango-idl](https://github.com/tango-controls/tango-idl) repository. [omniidl](http://omniorb.sourceforge.net/omni42/omniidl.html) is also required to be able to generate tango.h file.
 * The include files are now installed under _<install_prefix>_/include/tango instead of _<install_prefix>_/include. You may have to update your Makefiles in order to match this new include install location.
 * log4tango include files are now installed under _<install_prefix>_/include/tango/log4tango. You may have to update your Makefiles in order to match this new include install location.
-* DeviceAttribute::get_type() no longer returns API_EmptyDeviceAttribute exception when the DeviceAttribute is empty.
-  It returns DATA_TYPE_UNKNOWN instead.
+* `DeviceAttribute::get_type()` no longer returns `API_EmptyDeviceAttribute` exception when the DeviceAttribute is empty.
+  It returns `DATA_TYPE_UNKNOWN` instead.
    
   **Warning! This change could lead to Segmentation fault** in code doing something like:
 ```  
@@ -47,6 +62,7 @@ din << "My Wonderful C string";
 * 2 consecutive change events having possibly the same attribute value (but different timestamps) might be sent now during the Device Server startup phase. This was necessary to fix a bug where a client would possibly miss some important change events after a device server restart. Please refer to [#359](i-359) and [#503](pr-503) to get more details.
 * We reduced the sleep time during the event subscription phase. This should speed up the startup of some GUI applications which are subscribing to events for a huge number of attributes. Sadly, in some hopefully rare situations (slow network, busy computers), this could lead to a situation where some events might be missed if they occur between the subscribe_event() call and the ZMQ subscription reception (which is asynchronous) on the ZMQ publisher side, potentially leading to situations where a client application might show out of date/incorrect values until the next event is received. It was already the case in the previous versions but reducing the sleep time during the event subscription will increase the probability of this situation to happen. We are working on this topic to try to solve this edge case issue. We are sorry for the inconvenience. In any case, we hope this change will provide more comfort than problems.
 * _Tango::string_free()_ method has been added. The users are strongly encouraged to use this method together with _Tango::string_dup()_ when dealing with _Tango::DevString_ variables instead of using _CORBA::string_free()_ and _CORBA::string_dup()_.
+* We added -pedantic flag when compiling with g++ or Clang in debug mode. This change can generate build errors with very old compilers (e.g. g++ 3.4.6) when compiling the library debug version. Please remove manually -pedantic flag in configure/CMakeLists.txt if you need to compile the debug version on a very old compiler.
 
 ## Bug fixes
 ### Event related bug fixes
@@ -59,15 +75,20 @@ The new solution works only between Tango 9 clients using the new version of the
 * We also fixed a bug related to heartbeat events which could occur when a device server runs on a host with multiple network interfaces.
 * Tango 9 device servers sometimes didn't like when a Tango 8 client had subscribed to events for one of its attributes and this attribute became invalid (INVALID quality factor). In this case, the device server was expressing its dissatisfaction by stopping activity with a segmentation fault. We managed to reconcile Tango 8 clients and Tango 9 device servers in this use case.
 * We fixed a leak in the pipes! There was indeed a memory leak when a pipe event was sent and no client had subscribed to this pipe event.
+* If you are using ZMQ 4.2.3, peer disconnection triggers zmq_disconnect on a ZMQ socket. Further zmq_disconnect calls for such a socket and endpoint will fail with errno set to ENOENT. The ZMQ Event consumer now silently ignores ENOENT failures when disconnecting the socket. The result is that the user no longer gets useless exceptions related to zmq socket disconnection when the DeviceProxy destructor is invoked for instance. DeviceProxy destructor now also catches all the exceptions which could be thrown from unsubscribe_event().
 
 ### Other bug fixes
 * When you specify a polling period for a dynamic attribute from POGO, you expect the polling to start up automatically for these attributes. The device servers used to be lazy in previous versions and didn't start the polling in this specific case. We found the right words to motivate them to do what you expect.
 * DeviceAttribute::get_type() is now returning the correct type when the DeviceAttribute object is initialized with a short or enum value. The bug which was not present in Tango 8 was a side effect of the first implementations of the DevEnum feature.
-* We fixed a bug in Attribute::get_att_device_class() method which was generating an exception when a device server was trying to set an attribute property (e.g.: set_max_value) when a memorized attribute was written during the device init phase (write hardware at init feature). If you didn't understand anything to this explanation, you were probably not affected by this bug.
 * The class list from the Util object was not cleaned up and reassigned with the reconstructed classes during the execution of the RestartServer admin command. Now this is clean.
 * [Device server with a user defined event loop](https://tango-controls.readthedocs.io/en/latest/development/advanced/user-loop.html#device-server-with-user-defined-event-loop) now works as well on Windows.
+* A device server had the power to remotely eradicate a client (with a spell producing a client segmentation fault) when the client was trying to write asynchronously an attribute on the device server immediately after the device server restart. We decided to reinforce the defensive skills of the client which now manages to survive in this case and it even manages to write the remote attribute.
+* We fixed a bug in Attribute::get_att_device_class() method which was generating an exception when a device server was trying to set an attribute property (e.g.: set_max_value) when a memorized attribute was written during the device init phase (write hardware at init feature). If you didn't understand anything to this explanation, you were probably not affected by this bug.
+* We fixed a memory leak in get_device_property() which was occurring only on Windows and only when using Visual Studio 10 compiler or an older MSVC compiler version.
+* We fixed many compilation warnings and build errors with recent compilers and with Doxygen
 
-* We fixed many compilation warnings and build errors with recent compilers
+## Changelog
+Please refer to [CHANGELOG.md](https://github.com/tango-controls/cppTango/blob/tango-9-lts/CHANGELOG.md) for a detailed list of changes and references to corresponding Github issues and pull requests.
 
 ## Feedback
 You can report issues on https://github.com/tango-controls/cppTango/issues or https://github.com/tango-controls/TangoTickets/issues for problems which may affect several repositories or when you don't know where to create the issue (well, now, you know!).
