@@ -43,10 +43,18 @@ A negative NaN is extracted as NaN.
 * _Tango::string_free()_ method has been added. The users are strongly encouraged to use this method together with _Tango::string_dup()_ when dealing with _Tango::DevString_ variables instead of using _CORBA::string_free()_ and _CORBA::string_dup()_.
 
 ## Bug fixes
+### Event related bug fixes
 * We think we found a way to get rid of heartbeat events problems! 
-You know, when you were subscribing to events and receiving an API_EventTimeout error event every 10 seconds, followed by a valid event (which was corresponding to the synchronous read_attribute call occurring during the event reconnection mechanism)?
+You know, when you were subscribing to events and receiving an _API_EventTimeout_ error event every 10 seconds, followed by a valid event (which was corresponding to the synchronous read_attribute call occurring during the event reconnection mechanism)?
 This problem was occurring because the client and the server were computing different heartbeat event channel names in some situations (for instance when the TANGO_HOST was not exactly the same string on the client side and server side or when the DNS was not well configured). So the client was subscribing to heartbeat events with a name and the device server was sending heartbeat events with another channel name. Since the key for a good relationship in a couple is communication, we managed to make them talk better to each other so they now agree on a channel name during the subscription phase.
-The new solution works only between Tango 9 clients using the new version of the C++ library and Tango 9 device servers also using this new version of the library. For the older clients and device servers, the behaviour will be as before. This sounds like a good reason to update, isn't it? We also fixed a bug related to heartbeat events which could occur when a device server runs on a host with multiple network interfaces.
+The new solution works only between Tango 9 clients using the new version of the C++ library and Tango 9 device servers also using this new version of the library. For the older clients and device servers, the behaviour will be as before. This sounds like a good reason to update, isn't it? 
+* When you push events by code, you would like in some cases to be able to push error events containing an exception so that the clients get notified that something wrong happened. You could do that in the previous version but the Tango 9 clients were not receiving the error events because the device server was sending these error events using a wrong channel name. Then the Tango 9 clients were receiving nasty _API_MissedEvents_ errors events afterwards. We fixed that. This problem was on the server side.
+* We also fixed a bug related to heartbeat events which could occur when a device server runs on a host with multiple network interfaces.
+* Tango 9 device servers sometimes didn't like when a Tango 8 client had subscribed to events for one of its attributes and this attribute became invalid (INVALID quality factor). In this case, the device server was expressing its dissatisfaction by stopping activity with a segmentation fault. We managed to reconcile Tango 8 clients and Tango 9 device servers in this use case.
+
+### Other bug fixes
+* When you specify a polling period for a dynamic attribute from POGO, you expect the polling to start up automatically for these attributes. The device servers used to be lazy in previous versions and didn't start the polling in this specific case. We found the right words to motivate them to do what you expect.
+* We fixed many compilation warnings and build errors with recent compilers
 
 
 ## Feedback
