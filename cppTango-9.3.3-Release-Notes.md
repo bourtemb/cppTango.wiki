@@ -97,7 +97,7 @@ You can report issues on https://github.com/tango-controls/cppTango/issues or ht
 Contributions are welcome. Please do not hesitate to [create new Pull requests](https://help.github.com/en/articles/creating-a-pull-request) in [cppTango GitHub repository](https://github.com/tango-controls/cppTango).
 
 ## Acknowledgement
-A huge thanks to all the persons who contributed to this release, to the Tango kernel team and to the Tango community for its feedback and bug reports.
+Many thanks to all the persons who contributed to this release, to the Tango kernel team and to the Tango community for its feedback, bug reports and tests.
 
 [pr-342]: https://github.com/tango-controls/cppTango/pull/342
 [i-359]: https://github.com/tango-controls/cppTango/issues/359
