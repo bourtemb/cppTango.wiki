@@ -11,7 +11,7 @@ Table of Contents
     * [Event related bug fixes](#event-related-bug-fixes)
     * [Other bug fixes](#other-bug-fixes)
   * [Changelog](#changelog)
-  * [Source code comparison with version 9.2.5](## source-code-comparison-with-version-925)
+  * [Source code comparison with version 9.2.5](#source-code-comparison-with-version-925)
   * [Feedback](#feedback)
   * [Contributions](#contributions)
   * [Acknowledgement](#acknowledgement)
