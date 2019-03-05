@@ -11,6 +11,7 @@ Table of Contents
     * [Event related bug fixes](#event-related-bug-fixes)
     * [Other bug fixes](#other-bug-fixes)
   * [Changelog](#changelog)
+  * [Source code comparison with version 9.2.5](## source-code-comparison-with-version-925)
   * [Feedback](#feedback)
   * [Contributions](#contributions)
   * [Acknowledgement](#acknowledgement)
@@ -89,6 +90,10 @@ The new solution works only between Tango 9 clients using the new version of the
 
 ## Changelog
 Please refer to [CHANGELOG.md](https://github.com/tango-controls/cppTango/blob/tango-9-lts/CHANGELOG.md) for a detailed list of changes and references to corresponding Github issues and pull requests.
+
+## Source code comparison with version 9.2.5
+You can see the source code comparison with Tango 9.2.5, as well as the commits and contributors on this page:
+https://github.com/tango-controls/cppTango/compare/cppapi_Release_9_2_5...9.3.3
 
 ## Feedback
 You can report issues on https://github.com/tango-controls/cppTango/issues or https://github.com/tango-controls/TangoTickets/issues for problems which may affect several repositories or when you don't know where to create the issue (well, now, you know!).
