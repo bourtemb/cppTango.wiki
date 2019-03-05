@@ -5,7 +5,7 @@ March 2019
 
 ## What's new (since version 9.2.5)?
 * cppTango source code repository has been moved from subversion on [Sourceforge.net](https://sourceforge.net/projects/tango-cs/) to git on [GitHub.com](https://github.com/tango-controls/cppTango). The tango-cs subversion repository on SourceForge has been frozen at a temperature near 0 K. The [SourceForge tickets](https://sourceforge.net/p/tango-cs/_list/tickets) have been converted to [GitHub issues](https://github.com/tango-controls/cppTango/issues) so we keep track of all the old problems which have been solved... as well as all the old problems which are still there and that we should fix at some point.
-* cppTango now uses [CMake](https://cmake.org) as build system because we think it's cool and much easier to use than the autotools... And we can even use it on Windows! Please refer to [INSTALL.md](https://github.com/tango-controls/cppTango/blob/tango-9-lts/INSTALL.md) file to get more details if you want to build and install from the source code.
+* cppTango now uses [CMake](https://cmake.org) (version 2.8.12 or more recent) as build system because we think it's cool and much easier to use than the autotools... And we can even use it on Windows! Please refer to [INSTALL.md](https://github.com/tango-controls/cppTango/blob/tango-9-lts/INSTALL.md) file to get more details if you want to build and install from the source code.
 * Integration tests are now public and built automatically using [Travis CI](https://travis-ci.org) for Linux.
 * cppTango is now using [appveyor](https://www.appveyor.com) to automatically build the Tango C++ library on Windows, as well as Windows installers for the Tango C++ library for different Windows compilers (from MSVC9 to MSVC15, 32 bits and 64 bits). Anyone who already tried to compile the Tango C++ library on Windows can understand how this is great news!
 * A map was added in MultiAttribute object to improve performances when searching for an attribute by name. We should have thought about it before, it is much faster to find something with a good map! This should greatly improve the performances in the case where a device has a large number of attributes.
@@ -21,6 +21,12 @@ A negative NaN is extracted as NaN.
 * cppTango can now be compiled with [Clang](https://clang.llvm.org) and recent g++ versions
 * A search bar has been added to Doxygen generated documentation, which is now generated and saved in [cppTango-docs](https://github.com/tango-controls/cppTango-docs) repository. The Doxygen documentation is now available directly at this URL: https://tango-controls.github.io/cppTango-docs or indirectly on the [official Tango documentation](https://tango-controls.readthedocs.io/en/latest/development/cpp-api/index.html).
 * The device server reliability has been improved when removing dynamic attributes from _delete_device()_ method.
+* It is now possible to insert a const C string in a DeviceData
+
+```
+Tango::DeviceData din;
+din << "My Wonderful C string";
+```
 
 ## Changes which might have an impact on users
 * log4tango is no longer a separate library. It is now part of libtango library. This means that it is no longer required to link Tango C++ programs with liblog4tango. This also means that programs compiled with a previous Tango 9 release of the Tango C++ library will still require log4tango library at execution time until they are recompiled with the newer cppTango version and until their Makefile is updated to no longer link with log4tango library.
@@ -48,14 +54,20 @@ A negative NaN is extracted as NaN.
 You know, when you were subscribing to events and receiving an _API_EventTimeout_ error event every 10 seconds, followed by a valid event (which was corresponding to the synchronous read_attribute call occurring during the event reconnection mechanism)?
 This problem was occurring because the client and the server were computing different heartbeat event channel names in some situations (for instance when the TANGO_HOST was not exactly the same string on the client side and server side or when the DNS was not well configured). So the client was subscribing to heartbeat events with a name and the device server was sending heartbeat events with another channel name. Since the key for a good relationship in a couple is communication, we managed to make them talk better to each other so they now agree on a channel name during the subscription phase.
 The new solution works only between Tango 9 clients using the new version of the C++ library and Tango 9 device servers also using this new version of the library. For the older clients and device servers, the behaviour will be as before. This sounds like a good reason to update, isn't it? 
+* A bug in ZMQ 4.2.0 and ZMQ 4.2.1 was preventing clients to receive more than 1000 events. We found a work-around so if you use this new Tango C++ library version, you should not be impacted by this ZMQ bug unless you are [tuning the event system hight water mark](https://tango-controls.readthedocs.io/en/latest/development/advanced/reference.html#tuning-the-event-system-buffers-hwm) with the CtrlSystem/EventBufferHwm free property. And even in this case, if you restart all your clients after changing the value of this free property, you should be fine until the next time you change the value of this advanced free property, which should not be the case for 99.9999999% of our users (estimation which is not 100% accurate).
 * When you push events by code, you would like in some cases to be able to push error events containing an exception so that the clients get notified that something wrong happened. You could do that in the previous version but the Tango 9 clients were not receiving the error events because the device server was sending these error events using a wrong channel name. Then the Tango 9 clients were receiving nasty _API_MissedEvents_ errors events afterwards. We fixed that. This problem was on the server side.
 * We also fixed a bug related to heartbeat events which could occur when a device server runs on a host with multiple network interfaces.
 * Tango 9 device servers sometimes didn't like when a Tango 8 client had subscribed to events for one of its attributes and this attribute became invalid (INVALID quality factor). In this case, the device server was expressing its dissatisfaction by stopping activity with a segmentation fault. We managed to reconcile Tango 8 clients and Tango 9 device servers in this use case.
+* We fixed a leak in the pipes! There was indeed a memory leak when a pipe event was sent and no client had subscribed to this pipe event.
 
 ### Other bug fixes
 * When you specify a polling period for a dynamic attribute from POGO, you expect the polling to start up automatically for these attributes. The device servers used to be lazy in previous versions and didn't start the polling in this specific case. We found the right words to motivate them to do what you expect.
-* We fixed many compilation warnings and build errors with recent compilers
+* DeviceAttribute::get_type() is now returning the correct type when the DeviceAttribute object is initialized with a short or enum value. The bug which was not present in Tango 8 was a side effect of the first implementations of the DevEnum feature.
+* We fixed a bug in Attribute::get_att_device_class() method which was generating an exception when a device server was trying to set an attribute property (e.g.: set_max_value) when a memorized attribute was written during the device init phase (write hardware at init feature). If you didn't understand anything to this explanation, you were probably not affected by this bug.
+* The class list from the Util object was not cleaned up and reassigned with the reconstructed classes during the execution of the RestartServer admin command. Now this is clean.
+* [Device server with a user defined event loop](https://tango-controls.readthedocs.io/en/latest/development/advanced/user-loop.html#device-server-with-user-defined-event-loop) now works as well on Windows.
 
+* We fixed many compilation warnings and build errors with recent compilers
 
 ## Feedback
 You can report issues on https://github.com/tango-controls/cppTango/issues or https://github.com/tango-controls/TangoTickets/issues for problems which may affect several repositories or when you don't know where to create the issue (well, now, you know!).
